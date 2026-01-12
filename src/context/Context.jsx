@@ -10,55 +10,77 @@ const ContextProvider = (props) => {
   const [showResult, setShowResult] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resultData, setResultData] = useState("");
-
-  const delayPara = (index, nextWord) => {
-    setTimeout(function () {
-      setResultData((prev) => prev + nextWord);
-    }, 75 * index);
-  };
+  const [img, setImg] = useState(null); // base64
+  const [inputImage, setInputImage] = useState(null);
+  const [resultImage, setResultImage] = useState(null);
 
   const newChat = () => {
-    setLoading(false);
     setShowResult(false);
+    setResultData("");
+    setInput("");
+
+    if (inputImage) URL.revokeObjectURL(inputImage);
+    if (resultImage) URL.revokeObjectURL(resultImage);
+
+    setImg(null);
+    setInputImage(null);
+    setResultImage(null);
+  };
+
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (inputImage) URL.revokeObjectURL(inputImage);
+
+    // preview
+    const previewUrl = URL.createObjectURL(file);
+    setInputImage(previewUrl);
+
+    // convert to base64 (for Gemini)
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setImg(reader.result);
+    };
+    reader.readAsDataURL(file);
   };
 
   const onSent = async (prompt) => {
-    // if (!input.trim()) return; // prevent empty calls
+    const finalInput = prompt ?? input;
+    if (!finalInput.trim() && !img) return;
 
-    setResultData("");
     setLoading(true);
     setShowResult(true);
-    let result;
-    if (prompt !== undefined) {
-      result = await runChat(prompt);
-      setRecentPrompt(prompt);
+    setResultData("");
+
+    // move img from input to result(content section)
+    if (inputImage) {
+      setResultImage(inputImage);
+      setInputImage(null);
     } else {
-      setPrevPrompts((prev) => [...prev, input]);
-      setRecentPrompt(input);
-      result = await runChat(input);
+      setResultImage(null);
     }
-    // setRecentPrompt(input);
-    // setPrevPrompts((prev) => [...prev, input]);
-    // const result = await runChat(input);
-    let resultArray = result.split("**");
-    let newResult = "";
-    for (let i = 0; i < resultArray.length; i++) {
-      if (i === 0 || i % 2 !== 1) {
-        newResult += resultArray[i];
-      } else {
-        newResult += "<b>" + resultArray[i] + "</b>";
-      }
+
+    try {
+      setPrevPrompts((prev) => [...prev, finalInput]);
+      setRecentPrompt(finalInput);
+
+      const result = await runChat({
+        text: finalInput,
+        image: img,
+      });
+
+      setResultData(result);
+    } catch (error) {
+      console.error(error);
+      setResultData("Something went wrong. Please try again.");
     }
-    let newResult2 = newResult.split("*").join("</br>");
-    let newResultArray = newResult2.split(" ");
-    for (let i = 0; i < newResultArray.length; i++) {
-      const nextWord = newResultArray[i];
-      delayPara(i, nextWord + " ");
-    }
-    console.log("AI Output:", result);
 
     setLoading(false);
     setInput("");
+    setImg(null);
+    // DO NOT clear imagePreview here
+    // Gemini shows image + result together
   };
 
   const contextValue = {
@@ -72,7 +94,14 @@ const ContextProvider = (props) => {
     resultData,
     input,
     setInput,
-    newChat
+    newChat,
+    img,
+    setImg,
+    inputImage,
+    setInputImage,
+    resultImage,
+    setResultImage,
+    handleImageUpload,
   };
 
   return (

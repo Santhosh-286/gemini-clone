@@ -4,6 +4,7 @@
   padding-bottom: 15vh;
   position: relative;
 }
+
 .main .nav {
   display: flex;
   align-items: center;
@@ -12,16 +13,19 @@
   padding: 20px;
   color: #585858;
 }
+
 .main .nav img {
   width: 40px;
   border-radius: 50%;
   height: 40px;
   object-fit: cover;
 }
+
 .main-container {
   max-width: 900px;
   margin: auto;
 }
+
 .main .greet {
   margin: 50px 0px;
   font-size: 56px;
@@ -29,17 +33,20 @@
   font-weight: 500;
   padding: 20px;
 }
+
 .main .greet span {
   background: -webkit-linear-gradient(16deg, #ff00ca, #20ffe2d6);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+
 .main .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 15px;
   padding: 20px;
 }
+
 .main .cards .card {
   height: 200px;
   padding: 15px;
@@ -48,6 +55,7 @@
   position: relative;
   cursor: pointer;
 }
+
 .main .cards img {
   width: 35px;
   padding: 5px;
@@ -57,22 +65,26 @@
   bottom: 10px;
   right: 10px;
 }
+
 .main .card p {
   color: #585858;
   font-size: 17px;
 }
+
 .main .card:hover {
   background-color: #dfe4ea;
 }
+
 .main-bottom {
   position: absolute;
-  bottom: 0;
+  bottom: 1rem;
   width: 100%;
   max-width: 900px;
   padding: 0px 20px;
   margin: auto;
 }
-.serach-box {
+
+.search-box {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -81,60 +93,73 @@
   padding: 10px 20px;
   border-radius: 50px;
 }
-.serach-box img {
+
+.search-box img {
   width: 24px;
   cursor: pointer;
 }
-.serach-box input {
+
+.search-box input {
   flex: 1;
   background: transparent;
   outline: none;
   border: none;
   padding: 8px;
   font-size: 18px;
+  width: 100%;
 }
-.serach-box div {
+
+.search-box div {
   display: flex;
   align-items: center;
   gap: 15px;
 }
+
 .main .bottom-info {
   font-size: 13px;
   margin: 15px auto;
   text-align: center;
   font-weight: 300;
 }
+
 .result {
   padding: 0px 5%;
   max-height: 70vh;
   overflow-y: scroll;
 }
+
 .result::-webkit-scrollbar {
   display: none;
 }
+
 .result-title {
   margin: 40px 0px;
   display: flex;
   align-items: center;
   gap: 20px;
 }
+
 .result img {
   width: 40px;
   border-radius: 50%;
   height: 40px;
   object-fit: cover;
 }
+
 .result-data {
   display: flex;
+  flex-direction: column;
   align-items: start;
   gap: 20px;
 }
+
 .loader {
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
+
 .loader hr {
   border-radius: 5px;
   border: none;
@@ -144,31 +169,104 @@
   background-size: 800px 50px;
   animation: loader 5s infinite linear;
 }
+
+.image-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+
+.image-preview img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+}
+
+.image-preview button {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.image-preview span {
+  cursor: pointer;
+  font-size: 18px;
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  background: #f0f4f9;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 5px;
+  color: #838383;
+}
+
+.md-link {
+  color: #1a73e8;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.md-link:hover {
+  color: #1558b0;
+}
+.result-image {
+  margin: 10px 0 15px 0;
+}
+
+.result-image img {
+  max-width: 280px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+}
+
 @keyframes loader {
   0% {
     background-position: -800px 0px;
   }
+
   100% {
     background-position: 800px 0px;
   }
 }
+
 .result-data p {
   font-size: 17px;
   font-weight: 300;
   line-height: 1.8;
 }
+
 @media (max-width: 600px) {
-  .main-bottom input {
+  /* .main-bottom input {
     flex: none;
     width: 150px;
-  }
+  } */
+
   .main-bottom img {
     width: 20px;
   }
-  .serach-box {
+
+  .search-box {
     padding: 5px 10px;
   }
-  .serach-box div {
+
+  .search-box div {
     gap: 5px;
+  }
+
+  .image-preview img {
+    height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+    width: 50px !important;
+    padding: 5px;
   }
 }

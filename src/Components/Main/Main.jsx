@@ -1,7 +1,10 @@
-import React, { useContext } from "react";
+import React, { useContext, useRef } from "react";
+import ReactMarkdown from "react-markdown";
 import "./Main.css";
 import { assets } from "../../assets/assets";
 import { Context } from "../../context/Context";
+import startVoiceInput from "./voiceInput";
+import remarkGfm from "remark-gfm";
 
 const Main = () => {
   const {
@@ -10,9 +13,23 @@ const Main = () => {
     showResult,
     loading,
     resultData,
-    setInput,
     input,
+    setInput,
+    img,
+    setImg,
+    inputImage,
+    setInputImage,
+    resultImage,
+    handleImageUpload,
   } = useContext(Context);
+
+  const imageRef = useRef(null);
+
+  // const handleImageUpload = (e) => {
+  //   const file = e.target.files[0];
+  //   if (!file) return;
+  //   setImg(file);
+  // };
 
   return (
     <div className="main">
@@ -20,84 +37,158 @@ const Main = () => {
         <p>Gemini</p>
         <img src={assets.user_icon_1} alt="" />
       </div>
-      <div className="main-container">
-        {!showResult
-        ?<>        
-        <div className="greet">
-          <p>
-            <span>Hello, Sandy</span>
-          </p>
-          <p>How can I help you today?</p>
-        </div>
 
-        <div className="cards">
-          <div className="card">
-            <p>
-              Lorem ipsum, dolor sit amet consectetur adipisicing elit.
-              Doloremque, at.
-            </p>
-            <img src={assets.compass_icon} alt="" />
-          </div>
-          <div className="card">
-            <p>
-              Lorem ipsum, dolor sit amet consectetur adipisicing elit.
-              Doloremque, at.
-            </p>
-            <img src={assets.bulb_icon} alt="" />
-          </div>
-          <div className="card">
-            <p>
-              Lorem ipsum, dolor sit amet consectetur adipisicing elit.
-              Doloremque, at.
-            </p>
-            <img src={assets.message_icon} alt="" />
-          </div>
-          <div className="card">
-            <p>
-              Lorem ipsum, dolor sit amet consectetur adipisicing elit.
-              Doloremque, at.
-            </p>
-            <img src={assets.code_icon} alt="" />
-          </div>
-        </div>
-        </>
-        :<div className="result">
-          <div className="result-title">
-            <img src={assets.user_icon_1} alt="" />
-            <p>{recentPrompt}</p>
-          </div>
-          <div className="result-data">
-            <img src={assets.gemini_icon} alt="" />
-            {loading
-            ?<div className="loader">
-              <hr />
-              <hr />
-              <hr />
+      <div className="main-container">
+        {!showResult ? (
+          <>
+            <div className="greet">
+              <p>
+                <span>Hello, Sandy</span>
+              </p>
+              <p>How can I help you today?</p>
             </div>
-            :<p dangerouslySetInnerHTML={{__html:resultData}}></p>
-            }            
+            <div className="cards">
+              <div className="card">
+                <p>
+                  Lorem ipsum, dolor sit amet consectetur adipisicing elit.
+                  Doloremque, at.
+                </p>
+                <img src={assets.compass_icon} alt="" />
+              </div>
+              <div className="card">
+                <p>
+                  Lorem ipsum, dolor sit amet consectetur adipisicing elit.
+                  Doloremque, at.
+                </p>
+                <img src={assets.bulb_icon} alt="" />
+              </div>
+              <div className="card">
+                <p>
+                  Lorem ipsum, dolor sit amet consectetur adipisicing elit.
+                  Doloremque, at.
+                </p>
+                <img src={assets.message_icon} alt="" />
+              </div>
+              <div className="card">
+                <p>
+                  Lorem ipsum, dolor sit amet consectetur adipisicing elit.
+                  Doloremque, at.
+                </p>
+                <img src={assets.code_icon} alt="" />
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="result">
+            <div className="result-title">
+              <img src={assets.user_icon_1} alt="" />
+              <p>{recentPrompt}</p>
+            </div>
+
+            <div className="result-data">
+              {resultImage && (
+                <div className="result-image">
+                  <img src={resultImage} alt="Uploaded" />
+                </div>
+              )}
+
+              {loading ? (
+                <div className="loader">
+                  <img src={assets.gemini_icon} alt="" />
+
+                  <hr />
+                  <hr />
+                  <hr />
+                </div>
+              ) : (
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  components={{
+                    a: ({ ...props }) => (
+                      <a
+                        {...props}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="md-link"
+                      />
+                    ),
+                  }}
+                >
+                  {resultData}
+                </ReactMarkdown>
+              )}
+            </div>
           </div>
-        </div>
-        }
+        )}
+
         <div className="main-bottom">
-          <div className="serach-box">
+          <div className="search-box">
+            {inputImage && (
+              <div className="image-preview">
+                <img src={inputImage} alt="Preview" />
+                <span
+                  onClick={() => {
+                    if (inputImage) URL.revokeObjectURL(inputImage);
+                    setImg(null);
+                    setInputImage(null);
+                    imageRef.current.value = "";
+                  }}
+                >
+                  ×
+                </span>
+              </div>
+            )}
+
             <input
               type="text"
-              onChange={(e) => setInput(e.target.value)}
               value={input}
               placeholder="Enter prompt here"
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !loading && (input.trim() || img)) {
+                  onSent();
+
+                  if (imageRef.current) {
+                    imageRef.current.value = "";
+                  }
+                }
+              }}
             />
+
+            <input
+              type="file"
+              accept="image/*"
+              ref={imageRef}
+              onChange={handleImageUpload}
+              hidden
+            />
+
             <div>
-              <img src={assets.gallery_icon} alt="" />
-              <img src={assets.mic_icon} alt="" />
-              {input?<img onClick={() => onSent()} src={assets.send_icon} alt="" />:null}
+              {input || img ? (
+                <img
+                  src={assets.send_icon}
+                  onClick={() => {
+                    if (!loading) {
+                      onSent();
+                      if (imageRef.current) imageRef.current.value = "";
+                    }
+                  }}
+                />
+              ) : (
+                <>
+                  <img
+                    src={assets.gallery_icon}
+                    onClick={() => imageRef.current.click()}
+                  />
+                  <img
+                    src={assets.mic_icon}
+                    alt="Mic"
+                    onClick={() => startVoiceInput(setInput)}
+                  />
+                </>
+              )}
             </div>
           </div>
-          <p className="bottom-info">
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Officia
-            sint omnis, mollitia perferendis earum voluptate architecto eligendi
-            doloremque non accusamus.
-          </p>
         </div>
       </div>
     </div>
