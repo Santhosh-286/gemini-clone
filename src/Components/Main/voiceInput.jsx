@@ -14,7 +14,7 @@ const startVoiceInput = (setInput) => {
 
     recognition.onresult = (event) => {
         const speechText = event.results[0][0].transcript;
-        setInput(speechText); // 👈 fill input box
+        setInput(speechText); // fill input box
     };
 
     recognition.onerror = (err) => {

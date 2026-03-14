@@ -81,7 +81,7 @@ const Main = () => {
         ) : (
           <div className="result">
             <div className="result-title">
-              <img src={assets.user_icon_1} alt="" />
+              {/* <img src={assets.user_icon_1} alt="" /> */}
               <p>{recentPrompt}</p>
             </div>
 
